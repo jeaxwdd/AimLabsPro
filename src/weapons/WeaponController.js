@@ -20,6 +20,12 @@ export class WeaponController {
     gunLight.position.set(0.2, 0.2, -0.2);
     this.weaponRoot.add(gunLight);
 
+    // One permanent muzzle light, flashed via intensity. Never hidden/removed:
+    // changing the scene's light count makes every lit shader switch programs.
+    this.muzzleLight = new THREE.PointLight(0xffaa33, 0, 4);
+    this.weaponRoot.add(this.muzzleLight);
+    this.meshHidden = false;
+
     // Ammo state
     this.currentAmmo = this.currentDef.magSize;
     this.isReloading = false;
@@ -56,9 +62,11 @@ export class WeaponController {
     this.currentAmmo = this.currentDef.magSize;
     this.isReloading = false;
 
-    // Remove existing weapon mesh
+    // Remove existing weapon mesh (materials are left to GC so their shader
+    // programs stay cached for the next weapon)
     if (this.weaponMesh) {
       this.weaponRoot.remove(this.weaponMesh);
+      this.weaponMesh.traverse(o => o.geometry?.dispose());
       this.weaponMesh = null;
     }
 
@@ -67,6 +75,8 @@ export class WeaponController {
     this.weaponRoot.add(this.weaponMesh);
 
     this.muzzleFlash = this.weaponMesh.getObjectByName('muzzleFlash');
+    this.weaponMesh.visible = !this.meshHidden;
+    this.muzzleLight.color.setHex(this.currentDef.flashColor);
 
     // Position weapon in FPS view
     this.weaponMesh.position.set(
@@ -75,9 +85,17 @@ export class WeaponController {
       this.currentDef.viewOffset.z
     );
 
+    this.muzzleLight.position.copy(this.weaponMesh.position).add(this.muzzleFlash.position);
+
     if (this.onAmmoChange) {
       this.onAmmoChange(this.currentAmmo, this.currentDef.magSize);
     }
+  }
+
+  // Menus hide the gun model only; lights stay so shaders never switch
+  setMeshHidden(hidden) {
+    this.meshHidden = hidden;
+    if (this.weaponMesh) this.weaponMesh.visible = !hidden;
   }
 
   setADS(enable) {
@@ -151,6 +169,7 @@ export class WeaponController {
     if (!flash) return;
     flash.visible = true;
     flash.rotation.z = Math.random() * Math.PI * 2;
+    this.muzzleLight.intensity = 2;
     this.flashTimer = 0.04;
   }
 
@@ -214,7 +233,10 @@ export class WeaponController {
 
     if (this.flashTimer > 0) {
       this.flashTimer -= delta;
-      if (this.flashTimer <= 0 && this.muzzleFlash) this.muzzleFlash.visible = false;
+      if (this.flashTimer <= 0 && this.muzzleFlash) {
+        this.muzzleFlash.visible = false;
+        this.muzzleLight.intensity = 0;
+      }
     }
 
     // Reload timer

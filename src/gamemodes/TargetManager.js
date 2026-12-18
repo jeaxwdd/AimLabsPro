@@ -11,6 +11,7 @@ export class TargetManager {
     this.scene.add(this.targetGroup);
 
     this.currentModeDef = null;
+    this._cache = new Map();
     this.spiderToggle = false; // For spidershot center vs outer alternate
     this.spawnBounds = {
       minX: -6.5, maxX: 6.5,
@@ -54,35 +55,37 @@ export class TargetManager {
     this.spawnBounds.z = -dist;
   }
 
+  // Geometries/materials are cached and shared, never disposed per target:
+  // disposing the last material of a shader makes three.js delete the WebGL
+  // program, and the next spawn recompiles it (a visible freeze on every hit).
+  cached(key, make) {
+    if (!this._cache.has(key)) this._cache.set(key, make());
+    return this._cache.get(key);
+  }
+
   createTargetMesh(radius, colorHex) {
     const group = new THREE.Group();
+    const c = new THREE.Color(colorHex).getHex();
 
-    // Outer Glow Ring / Sphere - Fast, lightweight 12x12 geometry with MeshBasicMaterial for max GPU fill rate
-    const geom = new THREE.SphereGeometry(radius, 20, 14);
     // Lambert + emissive: readable 3D shading that stays bright in dark arenas
-    const mat = new THREE.MeshLambertMaterial({
-      color: colorHex,
-      emissive: colorHex,
-      emissiveIntensity: 0.45
-    });
-    const mainSphere = new THREE.Mesh(geom, mat);
+    const mainSphere = new THREE.Mesh(
+      this.cached(`sphere:${radius}`, () => new THREE.SphereGeometry(radius, 20, 14)),
+      this.cached(`mat:${c}`, () => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.45 }))
+    );
     group.add(mainSphere);
 
-    // Bullseye Core - Lightweight 8x8
-    const coreGeom = new THREE.SphereGeometry(radius * 0.42, 8, 8);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff
-    });
-    const core = new THREE.Mesh(coreGeom, coreMat);
+    // Bullseye core (raycast proxy for the crit zone)
+    const core = new THREE.Mesh(
+      this.cached(`core:${radius}`, () => new THREE.SphereGeometry(radius * 0.42, 8, 8)),
+      this.cached('mat:core', () => new THREE.MeshBasicMaterial({ color: 0xffffff }))
+    );
     group.add(core);
 
-    // Outer Target Rings - 14 segments
-    const ringGeom = new THREE.RingGeometry(radius * 0.98, radius * 1.05, 14);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      side: THREE.DoubleSide
-    });
-    const ring = new THREE.Mesh(ringGeom, ringMat);
+    // Outer rim ring
+    const ring = new THREE.Mesh(
+      this.cached(`ring:${radius}`, () => new THREE.RingGeometry(radius * 0.98, radius * 1.05, 14)),
+      this.cached('mat:ring', () => new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }))
+    );
     ring.position.z = 0.01;
     group.add(ring);
 
@@ -431,18 +434,9 @@ export class TargetManager {
   }
 
   disposeTarget(t) {
+    // Shared geometries/materials stay alive (see cached()); per-instance humanoid
+    // materials are simply dropped and garbage-collected.
     this.targetGroup.remove(t.group);
-    if (t.isHumanoid) {
-      // Shared humanoid geometries/materials stay alive; only per-instance materials go
-      t.armorMat?.dispose();
-      t.lockRing?.material.dispose();
-      t.barFill?.material.dispose();
-      return;
-    }
-    t.group.traverse(o => {
-      o.geometry?.dispose();
-      o.material?.dispose();
-    });
   }
 
   clearAllTargets() {

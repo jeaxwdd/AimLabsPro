@@ -126,7 +126,14 @@ src/
 electron/main.cjs           desktop wrapper
 ```
 
-## 📝 What's new in v2.0
+## 📝 What's new
+
+**v2.0.1 — performance**
+- Fixed the ~200 ms freeze when shooting: particle / tracer / target materials were disposed after each use, which made three.js delete and **recompile the shader on the next shot**. Materials are now pooled and shaders pre-warmed at startup.
+- Particle motion moved to the GPU (vertex shader): no more per-frame buffer uploads stalling the pipeline. Frame rate while spraying went from ~840 to ~3300 FPS on the test machine; worst frame 225 ms → 16 ms.
+- The muzzle-flash light no longer toggles the scene's light count (which forced shader variant switches).
+
+**v2.0**
 
 <details>
 <summary><b>Bug fixes</b></summary>

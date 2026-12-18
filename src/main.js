@@ -137,7 +137,14 @@ class AimGameApp {
 
     // Load initial map
     this.mapManager.loadMap(this.selectedMapId);
-    this.weaponController.weaponRoot.visible = false; // menu first
+    this.weaponController.setMeshHidden(true); // menu first
+
+    // Pre-warm particle/tracer shaders behind the menu so the first shot of the
+    // session doesn't pay a one-time shader compile
+    const far = new THREE.Vector3(0, -50, 0);
+    this.particleSystem.createTargetExplosion(far, 0xffffff, 2);
+    this.particleSystem.createHitSparks(far, new THREE.Vector3(0, 1, 0), 0xffffff, 2);
+    this.particleSystem.createTracer(far, far.clone().setX(1));
   }
 
   initThree() {
@@ -1511,7 +1518,7 @@ class AimGameApp {
   // Menus: no crosshair, no viewmodel. Inspect mode keeps the crosshair as a look-dot.
   setMenuMode(on, keepCrosshair = false) {
     document.body.classList.toggle('in-menu', on && !keepCrosshair);
-    this.weaponController.weaponRoot.visible = !on;
+    this.weaponController.setMeshHidden(on);
   }
 
   inspectArenaMode() {
@@ -1621,6 +1628,7 @@ class AimGameApp {
       }
     }
 
+    this.particleSystem.pointScale.value = this.canvas.height / 2; // follows resize / render scale
     this.renderer.render(this.scene, this.camera);
   }
 }

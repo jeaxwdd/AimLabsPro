@@ -70,8 +70,6 @@ export class WeaponMeshBuilder {
     const flashMesh = new THREE.Mesh(flashGeom, flashMat);
     flashGroup.add(flashMesh);
 
-    const flashLight = new THREE.PointLight(def.flashColor, 2, 4);
-    flashGroup.add(flashLight);
 
     // Muzzle tip = front-most point of the model, at barrel height
     const box = new THREE.Box3().setFromObject(group);
