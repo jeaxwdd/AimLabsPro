@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+release/
+*.log
+
+# Editor / OS / local tooling (.vscode may contain API keys - never commit)
+.vscode/
+.idea/
+.agent-cache/
+.DS_Store
+Thumbs.db
+
+# Local QA / debug scripts
+qa_*.mjs
+check_*.mjs
+measure_*.mjs
+capture_all_tabs.mjs
+
+# Screenshots are ignored everywhere except the README images
+*.png
+!docs/*.png
+!electron/icon.png
+
+# dist/ IS committed: PLAY AIMLABS.bat runs the game from it without any build

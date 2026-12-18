@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIMLABS PRO - Ultimate CS2 & Valorant Aim Trainer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23050a14' stroke='%2300f0ff' stroke-width='2'/><circle cx='16' cy='16' r='3' fill='%2300ff66'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/src/style.css" />
+
+  <!-- Design fonts are loaded after the page is interactive: offline or blocked
+       CDN can never delay the game from starting (system fonts are used as fallback). -->
+  <script>
+    (function () {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap';
+      document.head.appendChild(link);
+    })();
+  </script>
+</head>
+<body class="in-menu">
+  <!-- 3D Canvas Viewport -->
+  <canvas id="viewport-canvas"></canvas>
+
+  <!-- Crosshair Canvas Overlay -->
+  <div id="crosshair-wrapper">
+    <canvas id="crosshair-canvas" width="128" height="128"></canvas>
+  </div>
+
+  <!-- AWP Sniper Scope Overlay (Active only on ADS with sniper) -->
+  <div id="sniper-scope-overlay" class="hidden">
+    <div class="scope-circle">
+      <div class="scope-cross-h"></div>
+      <div class="scope-cross-v"></div>
+      <div class="scope-dot"></div>
+    </div>
+  </div>
+
+  <!-- Hitmarker Visual Feedback -->
+  <div id="hitmarker" class="hitmarker-hidden">
+    <div class="hm-line hm-tl"></div>
+    <div class="hm-line hm-tr"></div>
+    <div class="hm-line hm-bl"></div>
+    <div class="hm-line hm-br"></div>
+  </div>
+
+  <!-- Countdown Overlay (3 - 2 - 1 - GO!) -->
+  <div id="countdown-overlay" class="countdown-backdrop hidden">
+    <div class="countdown-card">
+      <div id="countdown-number" class="countdown-text">3</div>
+      <div class="countdown-sub">GET READY</div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="game-hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-box timer-box">
+        <span class="hud-label">TIME LEFT</span>
+        <span class="hud-value neon-cyan" id="hud-timer">60.0</span>
+      </div>
+      <div class="hud-box score-box">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value neon-yellow" id="hud-score">0</span>
+      </div>
+      <div class="hud-box streak-box">
+        <span class="hud-label">STREAK</span>
+        <span class="hud-value neon-magenta" id="hud-streak">0x</span>
+      </div>
+      <div class="hud-box acc-box">
+        <span class="hud-label">ACCURACY</span>
+        <span class="hud-value neon-green" id="hud-accuracy">100%</span>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-ammo-box">
+        <div class="weapon-hud-tag">
+          <span id="hud-weapon-name" class="weapon-title">AK-47</span>
+          <span id="hud-weapon-category" class="weapon-cat">RIFLE</span>
+        </div>
+        <div class="ammo-count-display">
+          <span id="hud-ammo-current" class="ammo-curr">30</span>
+          <span class="ammo-slash">/</span>
+          <span id="hud-ammo-max" class="ammo-total">30</span>
+        </div>
+      </div>
+
+      <div class="hud-pills-bar">
+        <div class="pill-item">KPS: <b id="hud-kps">0.0</b></div>
+        <div class="pill-item">AVG TTK: <b id="hud-rt">0ms</b></div>
+        <div class="pill-item">FPS: <b id="hud-fps" style="color: #00ff66;">60</b></div>
+        <div class="pill-item"><span class="key-chip">R</span> RELOAD</div>
+        <div class="pill-item"><span class="key-chip">1-9</span> WEAPON</div>
+        <div class="pill-item"><span class="key-chip">ESC</span> PAUSE</div>
+        <div class="pill-item ammo-toggle-pill" id="hud-mute-pill" title="Mute / Unmute Audio (M)">
+          <span class="key-chip">M</span> AUDIO: <b id="hud-mute-state">ON</b>
+        </div>
+        <div class="pill-item ammo-toggle-pill" id="hud-infinite-ammo" title="Toggle Infinite Ammo">
+          <span class="key-chip">C</span> INF AMMO: <b id="hud-inf-ammo-state">OFF</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu / Overlay UI -->
+  <div id="ui-overlay" class="ui-container">
+    <!-- Top Header Navigation -->
+    <header class="ui-header">
+      <div class="brand-logo">
+        <div class="logo-icon"></div>
+        <div class="brand-text">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="brand-name">AIMLABS<span class="neon-cyan">PRO</span></span>
+            <span class="author-badge">by jeaxwd</span>
+          </div>
+          <span class="brand-tag">ULTIMATE CS2 & VALORANT SIMULATOR</span>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="play">TRAINING</button>
+        <button class="nav-btn" data-tab="weapons">WEAPONS</button>
+        <button class="nav-btn" data-tab="maps">ARENAS</button>
+        <button class="nav-btn" data-tab="graphics">GRAPHICS & FPS</button>
+        <button class="nav-btn" data-tab="settings">MOUSE & CONTROLS</button>
+        <button class="nav-btn" data-tab="crosshair">CROSSHAIR LAB</button>
+      </nav>
+      <div class="header-sens-quick">
+        <span class="sens-tag" id="fps-counter" title="Menus are capped at 60 FPS to save power. Drills run at your FPS cap (Graphics &amp; FPS tab)." style="color: #00ff66; border-color: rgba(0, 255, 102, 0.4); font-weight: 700;">-- FPS</span>
+        <span class="sens-tag" id="quick-cm360">34.6 cm/360°</span>
+        <button id="btn-mute-toggle" class="icon-btn" title="Mute / Unmute Audio (M)">🔊</button>
+        <button id="btn-fullscreen-toggle" class="icon-btn" title="Toggle Fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="ui-content-panel">
+
+      <!-- TAB 1: PLAY / MODES -->
+      <section id="tab-play" class="tab-pane active">
+        <div class="section-hero">
+          <div class="hero-left">
+            <h1 class="hero-title">SELECT TRAINING DRILL</h1>
+            <p class="hero-desc">Elevate your reflexes, micro-adjustments, tracking, and flick speed to esports standards.</p>
+          </div>
+          <button id="btn-start-game" class="btn-primary-action pulse-anim">
+            <span class="btn-icon">⚡</span>
+            <span class="btn-text">START TRAINING</span>
+          </button>
+        </div>
+
+        <div class="modes-grid" id="modes-grid-container">
+          <!-- Dynamically populated modes cards -->
+        </div>
+      </section>
+
+      <!-- TAB 2: WEAPONS ARMORY -->
+      <section id="tab-weapons" class="tab-pane">
+        <div class="section-hero">
+          <div>
+            <h1 class="hero-title">WEAPON ARMORY</h1>
+            <p class="hero-desc">Authentic CS2 & Valorant spray patterns, recoil impulse, and gun audio.</p>
+          </div>
+        </div>
+        <div class="weapons-grid" id="weapons-grid-container">
+          <!-- Dynamically populated weapon cards -->
+        </div>
+      </section>
+
+      <!-- TAB 3: MAPS -->
+      <section id="tab-maps" class="tab-pane">
+        <div class="section-hero">
+          <div>
+            <h1 class="hero-title">ARENAS & MAPS</h1>
+            <p class="hero-desc">High-contrast Aimlabs grid, Dust II desert courtyard, Cyberpunk neon, and The Range facility.</p>
+          </div>
+        </div>
+        <div class="maps-grid" id="maps-grid-container">
+          <!-- Dynamically populated maps -->
+        </div>
+      </section>
+
+      <!-- TAB 4: GRAPHICS & FPS SETTINGS -->
+      <section id="tab-graphics" class="tab-pane">
+        <div class="settings-layout">
+          <!-- Left: FPS Limit & Render Resolution -->
+          <div class="settings-card">
+            <h2 class="card-title"><span class="title-accent"></span> PERFORMANCE & FPS SETTINGS</h2>
+
+            <div class="form-row">
+              <label for="setting-fps-limit">Maximum FPS Cap / Target:</label>
+              <select id="setting-fps-limit">
+                <option value="unlimited" selected>Unlimited (Maximum Smoothness - 240-360+ FPS)</option>
+                <option value="240">240 FPS (240Hz Esports)</option>
+                <option value="144">144 FPS (144Hz Gaming Monitor)</option>
+                <option value="120">120 FPS (120Hz Smooth)</option>
+                <option value="60">60 FPS (Locked 60Hz)</option>
+                <option value="30">30 FPS (Power Saver)</option>
+              </select>
+              <small class="helper-text">Unlocks browser frame limit to run at your monitor's native refresh rate.</small>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-graphics-quality">Graphics Quality Preset:</label>
+              <select id="setting-graphics-quality">
+                <option value="ultra">Ultra (Highest Fidelity - 1.25x Render Scale)</option>
+                <option value="high" selected>High (Esports Balanced - 1.0x Native, 144+ FPS)</option>
+                <option value="medium">Medium (Fast - Optimized Effects, 200+ FPS)</option>
+                <option value="low">Ultra Performance (Max FPS - 0.75x Scale, 240+ FPS)</option>
+                <option value="potato">Potato PC / Toaster (Pure Performance - 0.6x Scale)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-resolution-scale">Internal Render Scale:</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-resolution-scale" min="0.5" max="1.5" step="0.05" value="1.0" />
+                <span id="val-resolution-scale" class="range-disp">100%</span>
+              </div>
+              <div class="preset-buttons" style="margin-top: 8px;">
+                <button type="button" class="btn-chip" data-set-res="0.6">60% (Max FPS)</button>
+                <button type="button" class="btn-chip" data-set-res="0.75">75% (Fast)</button>
+                <button type="button" class="btn-chip" data-set-res="1.0">100% (Native)</button>
+                <button type="button" class="btn-chip" data-set-res="1.25">125% (Sharp)</button>
+              </div>
+              <small class="helper-text">Lowering to 75% or 60% can double your frame rate on low-end systems.</small>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="setting-show-fps" checked />
+              <label for="setting-show-fps">Display Live FPS Counter (Header & HUD)</label>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="setting-raw-input" checked />
+              <label for="setting-raw-input">Raw Mouse Input (bypass Windows mouse acceleration)</label>
+            </div>
+          </div>
+
+          <!-- Right: Visual Effects & Arena Lighting -->
+          <div class="settings-card">
+            <h2 class="card-title"><span class="title-accent"></span> VISUAL EFFECTS & CLARITY</h2>
+
+            <div class="form-row">
+              <label for="setting-particle-density">Particle & Spark Density:</label>
+              <select id="setting-particle-density">
+                <option value="full">Full (All Hit Sparks & Target Shatter)</option>
+                <option value="reduced">Reduced (Light Sparks, Higher FPS)</option>
+                <option value="off">Disabled (Zero Particles, Maximum Performance)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-bullet-holes-select">Wall Bullet Hole Decals:</label>
+              <select id="setting-bullet-holes-select">
+                <option value="35">Enabled (Max 35 Decals - Optimized Pool)</option>
+                <option value="15">Reduced (Max 15 Decals - High FPS)</option>
+                <option value="0">Disabled (0 Decals - Zero Stutter)</option>
+              </select>
+              <small class="helper-text">Decals are memory-pooled to completely prevent shader recompilation stutters.</small>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="setting-bullet-tracers" checked />
+              <label for="setting-bullet-tracers">High-Speed Bullet Tracers</label>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-target-size-mult">Target Size Multiplier:</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-target-size-mult" min="0.5" max="1.8" step="0.1" value="1.0" />
+                <span id="val-target-size-mult" class="range-disp">1.0x</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-target-color-custom">Custom Target Color:</label>
+              <div class="color-picker-row">
+                <input type="color" id="setting-target-color-custom" value="#00f0ff" />
+                <span id="val-target-color-hex" class="hex-text">#00f0ff</span>
+                <button type="button" id="btn-target-color-reset" class="btn-chip">Drill default</button>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--bg-card-border);">
+              <button type="button" id="btn-fullscreen-graphics" class="btn-primary-action" style="width: 100%; justify-content: center;">
+                <span class="btn-icon">⛶</span>
+                <span class="btn-text">TOGGLE FULLSCREEN MODE (F11)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MOUSE & GAME SETTINGS -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="settings-layout">
+          <!-- Left: Mouse & Sensitivity Converter -->
+          <div class="settings-card">
+            <h2 class="card-title"><span class="title-accent"></span> MOUSE & SENSITIVITY CONVERTER</h2>
+
+            <div class="form-row">
+              <label for="setting-dpi">Mouse Hardware DPI:</label>
+              <div class="input-with-presets">
+                <input type="number" id="setting-dpi" min="200" max="16000" step="50" value="800" />
+                <div class="preset-buttons">
+                  <button type="button" class="btn-chip" data-set-dpi="400">400</button>
+                  <button type="button" class="btn-chip" data-set-dpi="800">800</button>
+                  <button type="button" class="btn-chip" data-set-dpi="1600">1600</button>
+                  <button type="button" class="btn-chip" data-set-dpi="3200">3200</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-game-source">Game Profile (Yaw Engine):</label>
+              <select id="setting-game-source">
+                <option value="cs2">Counter-Strike 2 / CS:GO (m_yaw 0.022)</option>
+                <option value="valorant">Valorant (Riot Games 0.07)</option>
+                <option value="apex">Apex Legends / Titanfall (0.022)</option>
+                <option value="overwatch">Overwatch 2 (0.0066)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-sens">In-Game Sensitivity:</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-sens" min="0.05" max="10" step="0.01" value="1.25" />
+                <input type="number" id="setting-sens-num" min="0.01" max="20" step="0.01" value="1.25" />
+              </div>
+              <small class="helper-text">Pick the game you play above and type your exact in-game value: the trainer then turns exactly like that game (same cm/360°).</small>
+            </div>
+
+            <div class="sens-converter-box">
+              <span class="conv-title">Real-Time Sensitivity Equivalents:</span>
+              <div class="conv-grid">
+                <div class="conv-item">
+                  <span class="game-tag">CS2 / CS:GO:</span>
+                  <span id="conv-cs2" class="conv-val">1.25</span>
+                </div>
+                <div class="conv-item">
+                  <span class="game-tag">Valorant:</span>
+                  <span id="conv-val" class="conv-val">0.393</span>
+                </div>
+                <div class="conv-item">
+                  <span class="game-tag">Overwatch 2:</span>
+                  <span id="conv-ow" class="conv-val">4.167</span>
+                </div>
+                <div class="conv-item highlight">
+                  <span class="game-tag">360° Distance:</span>
+                  <span id="conv-cm" class="conv-val neon-cyan">41.6 cm / 360</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-scoped-sens">Scoped Sensitivity Multiplier:</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-scoped-sens" min="0.2" max="2.0" step="0.05" value="1.0" />
+                <span id="val-scoped-sens" class="range-disp">1.0x</span>
+              </div>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="setting-invert-y" />
+              <label for="setting-invert-y">Invert Vertical Pitch (Invert Y-Axis)</label>
+            </div>
+          </div>
+
+          <!-- Right: Audio, Visuals & FOV -->
+          <div class="settings-card">
+            <h2 class="card-title"><span class="title-accent"></span> AUDIO, FIELD OF VIEW & PREFERENCES</h2>
+
+            <div class="form-row">
+              <label for="setting-fov">Field of View (FOV):</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-fov" min="70" max="120" step="1" value="103" />
+                <span id="val-fov" class="range-disp">103°</span>
+              </div>
+              <small class="helper-text">Valorant & Overwatch: 103°, CS2 16:9: ~106° (Hor+ standard)</small>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-hitsound">Target Hit Sound:</label>
+              <div class="hit-sound-picker">
+                <select id="setting-hitsound">
+                  <option value="bell">Aimlabs Bell (Ding)</option>
+                  <option value="ding">Apex Ding (Sharp High)</option>
+                  <option value="metallic">CS Headshot Metallic Ting</option>
+                  <option value="pop">Valorant Pop Hit</option>
+                </select>
+                <button type="button" id="btn-test-hitsound" class="btn-secondary">Test Sound 🔔</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-volume-master">Master Volume (%):</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-volume-master" min="0" max="100" value="70" />
+                <span id="val-volume-master" class="range-disp">70%</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="setting-volume-sfx">Weapon & Sound Effects (%):</label>
+              <div class="range-with-val">
+                <input type="range" id="setting-volume-sfx" min="0" max="100" value="80" />
+                <span id="val-volume-sfx" class="range-disp">80%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CROSSHAIR WORKSHOP -->
+      <section id="tab-crosshair" class="tab-pane">
+        <div class="crosshair-workshop-layout">
+          <!-- Left: Live Preview Canvas -->
+          <div class="preview-card">
+            <h2 class="card-title"><span class="title-accent"></span> LIVE CROSSHAIR PREVIEW</h2>
+            <div class="crosshair-live-box">
+              <div class="preview-target-mock"></div>
+              <canvas id="crosshair-preview-canvas" width="220" height="220"></canvas>
+            </div>
+            <div class="crosshair-presets">
+              <span class="preset-label">Quick Presets:</span>
+              <button class="btn-chip" data-preset="cs_green">CS Classic Green</button>
+              <button class="btn-chip" data-preset="val_cyan">Valorant Cyan</button>
+              <button class="btn-chip" data-preset="micro_dot">Center Dot Only</button>
+              <button class="btn-chip" data-preset="circle_holo">Holo Circle</button>
+            </div>
+          </div>
+
+          <!-- Right: Controls -->
+          <div class="crosshair-controls-card">
+            <h2 class="card-title"><span class="title-accent"></span> CROSSHAIR CUSTOMIZATION</h2>
+
+            <div class="form-row">
+              <label for="ch-style">Crosshair Style:</label>
+              <select id="ch-style">
+                <option value="cross">Classic Cross (+)</option>
+                <option value="dot">Center Dot Only (•)</option>
+                <option value="circle">Hollow Circle (○)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="ch-color">Crosshair Color:</label>
+              <div class="color-picker-row">
+                <input type="color" id="ch-color" value="#00ff66" />
+                <span id="ch-color-hex" class="hex-text">#00ff66</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="ch-size">Line Length (Size):</label>
+              <div class="range-with-val">
+                <input type="range" id="ch-size" min="2" max="30" value="10" />
+                <span id="val-ch-size" class="range-disp">10px</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="ch-thickness">Line Thickness:</label>
+              <div class="range-with-val">
+                <input type="range" id="ch-thickness" min="1" max="8" value="2" />
+                <span id="val-ch-thickness" class="range-disp">2px</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="ch-gap">Center Gap:</label>
+              <div class="range-with-val">
+                <input type="range" id="ch-gap" min="0" max="25" value="4" />
+                <span id="val-ch-gap" class="range-disp">4px</span>
+              </div>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="ch-dot" checked />
+              <label for="ch-dot">Display Center Dot</label>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <input type="checkbox" id="ch-outline" checked />
+              <label for="ch-outline">Dark Outer Outline</label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Game Over / Match Stats Modal -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">DRILL COMPLETED!</h2>
+        <span class="modal-subtitle" id="summary-mode-name">Gridshot (Ultimate)</span>
+      </div>
+
+      <div class="score-banner">
+        <div class="big-score-box">
+          <span class="score-caption">FINAL SCORE</span>
+          <span id="summary-score" class="score-number neon-yellow">0</span>
+          <span id="summary-best" class="summary-best"></span>
+        </div>
+      </div>
+
+      <div class="stats-matrix">
+        <div class="stat-cell">
+          <span class="stat-name">Accuracy (ACC)</span>
+          <span id="summary-accuracy" class="stat-number neon-green">0.0%</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-name">Hits / Misses</span>
+          <span id="summary-hits-misses" class="stat-number">0 / 0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-name">Average TTK</span>
+          <span id="summary-reaction" class="stat-number neon-cyan">0ms</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-name">Max Streak</span>
+          <span id="summary-streak" class="stat-number neon-magenta">0x</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-name">KPS (Targets/Sec)</span>
+          <span id="summary-kps" class="stat-number">0.0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-name">Weapon Used</span>
+          <span id="summary-weapon" class="stat-number">AK-47</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-play-again" class="btn-primary-action">
+          <span class="btn-icon">↺</span> PLAY AGAIN
+        </button>
+        <button id="btn-back-menu" class="btn-secondary">
+          RETURN TO MENU
+        </button>
+      </div>
+      <div style="margin-top: 18px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 1px;">
+        AIMLABS PRO ULTIMATE • BY <span style="color: var(--primary); font-weight: 700;">JEAXWD</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Screen Modal (ESC) -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="pause-card">
+      <h2 class="pause-title">GAME PAUSED</h2>
+      <p class="pause-subtitle">Press RESUME or ESC to continue training.</p>
+      <div class="pause-sens-row">
+        <label for="pause-sens">SENSITIVITY</label>
+        <button type="button" class="btn-chip" data-sens-step="0.9" title="-10%">−</button>
+        <input type="number" id="pause-sens" min="0.01" max="20" step="0.01" />
+        <button type="button" class="btn-chip" data-sens-step="1.1" title="+10%">+</button>
+        <span id="pause-cm360" class="sens-tag">-- cm/360°</span>
+      </div>
+      <div class="pause-actions">
+        <button id="btn-resume-game" class="btn-primary-action">RESUME</button>
+        <button id="btn-restart-game" class="btn-secondary">RESTART DRILL</button>
+        <button id="btn-pause-to-menu" class="btn-secondary">MAIN MENU</button>
+      </div>
+      <div style="margin-top: 14px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+        CREATED BY <span style="color: var(--primary); font-weight: 700;">JEAXWD</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

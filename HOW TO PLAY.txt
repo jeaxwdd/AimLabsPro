@@ -1,0 +1,52 @@
+===================================================================
+             AIMLABS PRO ULTIMATE - HOW TO PLAY
+===================================================================
+
+EASIEST: download AimLabsPro-x.y.z-Portable.exe from
+https://github.com/jeaxwdd/AimLabsPro/releases and double-click it.
+
+HOW TO START (browser version)
+1. Double-click "PLAY AIMLABS.bat"
+2. Your default browser opens the game automatically.
+   (Alternatively, double-clicking dist\index.html directly also works!)
+
+REQUIREMENTS
+- None. No Python, no Node.js, no installation, no downloads.
+- Any modern browser (Chrome, Edge, Firefox, Brave, Opera).
+- Everything is embedded in a single file (dist\index.html).
+
+IMPORTANT
+- Do NOT move or rename the .bat file separately from the
+  "dist" folder - they must stay together in the same folder.
+- You can copy the whole folder (bat + dist) to any PC and
+  it will work the same way. No setup needed.
+
+TROUBLESHOOTING
+- "[ERROR] dist\index.html was not found"?
+  The "dist" folder is missing or was moved. Put it back
+  next to the .bat file.
+- Game opens blank or nothing renders?
+  Use an up-to-date browser (Chrome or Edge recommended).
+- Opening dist\index.html manually by double-clicking it
+  also works - the .bat file is just a convenience.
+
+CONTROLS
+- Left Click ......... Shoot
+- Right Click ........ Aim Down Sights / Sniper Scope
+- C .................. Toggle Infinite Ammo (ON / OFF)
+- M .................. Mute / Unmute Audio (ON / OFF)
+- R .................. Reload weapon
+- ESC ................ Pause / Pause menu
+- F11 ................ Toggle Fullscreen
+
+Mid-game HUD shows a small "C INF AMMO: ON/OFF" indicator
+so you always know if infinite ammo is active.
+
+TRAINING DRILLS
+- Gridshot (Ultimate) ........... Fast 3-target flick speed
+- Spidershot (Precision) ........ Center-to-outer reflex flicks
+- Microshot (Micro-Adjustment) .. Small headshot precision
+- AD Strafe Tracker ............. Humanoid enemy A-D tracking!
+- Sphere Tracking ............... Smooth target tracking
+- Reflex 360 .................... 360-degree awareness
+- Strafe Targets ................ Dynamic target shooting

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#05070d"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#00f0ff" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .t { animation: pop 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }
+      .t2 { animation-delay: 0.8s; }
+      .t3 { animation-delay: 1.6s; }
+      @keyframes pop {
+        0% { transform: scale(0.2); opacity: 0; }
+        12% { transform: scale(1); opacity: 1; }
+        55% { transform: scale(1); opacity: 1; }
+        62% { transform: scale(1.6); opacity: 0; }
+        100% { opacity: 0; }
+      }
+      .ch { animation: flick 2.4s cubic-bezier(.2,.9,.2,1) infinite; }
+      @keyframes flick {
+        0%, 21% { transform: translate(800px, 205px); }
+        23%, 55% { transform: translate(905px, 110px); }
+        57%, 88% { transform: translate(1030px, 200px); }
+        90%, 100% { transform: translate(800px, 205px); }
+      }
+      .scan { animation: scan 3.5s linear infinite; }
+      @keyframes scan { from { transform: translateY(-20px); } to { transform: translateY(320px); } }
+      .sub { animation: blink 1.2s steps(2) infinite; }
+      @keyframes blink { 50% { opacity: 0.35; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="18" fill="url(#grid)"/>
+  <rect class="scan" x="0" y="0" width="1200" height="2" fill="#00f0ff" opacity="0.18"/>
+
+  <!-- Title -->
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="70" y="140" font-size="76" font-weight="800" letter-spacing="4" fill="#f0f6ff">AIMLABS <tspan fill="#00f0ff" filter="url(#glow)">PRO</tspan></text>
+    <text x="74" y="186" font-size="20" font-weight="600" letter-spacing="6" fill="#8b9bb4">3D FPS AIM TRAINER · FLICK · TRACK · REFLEX</text>
+    <text class="sub" x="74" y="234" font-size="16" font-weight="700" letter-spacing="3" fill="#00ff66">▶ WINDOWS .EXE OR ANY BROWSER — NO INSTALL</text>
+  </g>
+
+  <!-- Targets -->
+  <g filter="url(#glow)">
+    <circle class="t" cx="905" cy="110" r="26" fill="#00f0ff"/>
+    <circle class="t t2" cx="1030" cy="200" r="26" fill="#ff0077"/>
+    <circle class="t t3" cx="800" cy="205" r="26" fill="#bd00ff"/>
+  </g>
+
+  <!-- Crosshair flicking between targets -->
+  <g class="ch" filter="url(#glow)" stroke="#00ff66" stroke-width="4" stroke-linecap="round">
+    <line x1="0" y1="-22" x2="0" y2="-8"/>
+    <line x1="0" y1="8" x2="0" y2="22"/>
+    <line x1="-22" y1="0" x2="-8" y2="0"/>
+    <line x1="8" y1="0" x2="22" y2="0"/>
+    <circle r="2.5" fill="#00ff66" stroke="none"/>
+  </g>
+</svg>
